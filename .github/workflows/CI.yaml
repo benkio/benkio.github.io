@@ -24,4 +24,7 @@ jobs:
             --exclude linkedin \
             --exclude instagram \
             --exclude discogs \
+            --exclude hmv.com \
+            --exclude qobuz.com \
+            --exclude goodreads.com \
             --input http://localhost:8080/
