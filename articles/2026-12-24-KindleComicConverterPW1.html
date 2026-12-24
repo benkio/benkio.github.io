@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-24 Thu 12:52 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loading Manga on Kindle Paperwhite 1 with Kindle Comic Converter</title>
+<meta name="author" content="Enrico Benini" />
+<meta name="description" content="Loading Manga on Kindle Paperwhite 1 with Kindle Comic Converter" />
+<meta name="keywords" content="Loading Manga on Kindle Paperwhite 1 with Kindle Comic Converter" />
+<meta name="generator" content="Org Mode" />
+<link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
+<link rel="icon" href="../images/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet" type="text/css">
+<link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet" type="text/css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/blog.css">
+<link rel="stylesheet" href="../css/article.css">
+<script>
+// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&amp;dn=gpl-3.0.txt GPL-v3-or-Later
+     function CodeHighlightOn(elem, id)
+     {
+       var target = document.getElementById(id);
+       if(null != target) {
+         elem.classList.add("code-highlighted");
+         target.classList.add("code-highlighted");
+       }
+     }
+     function CodeHighlightOff(elem, id)
+     {
+       var target = document.getElementById(id);
+       if(null != target) {
+         elem.classList.remove("code-highlighted");
+         target.classList.remove("code-highlighted");
+       }
+     }
+// @license-end
+</script>
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Loading Manga on Kindle Paperwhite 1 with Kindle Comic Converter</h1>
+<nav id="outline-container-navbar" class="outline-2 navbar bg-dark border-bottom border-body navbar-fixed-top navbar-expand-lg bg-body-tertiary">
+<h2 id="navbar">Blog</h2>
+<div class="outline-text-2" id="text-navbar">
+<a target="_self" class="navbar-brand" href="/index.html">
+  <img class="img-circle rounded-circle" src="https://www.gravatar.com/avatar/aa7f68a32b011ac94698a7a1cb16ffc8?s=200" width="50px"/>
+</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+  <span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="navbarSupportedContent">
+  <ul class="navbar-nav me-auto mb-2 mb-lg-0 mx-2">
+    <li class="nav-item mx-2"> <a class="nav-link fs-4 active"        aria-current="page" target="_self" href="/blog.html">Blog</a> </li>
+    <li class="nav-item mx-2"> <a class="nav-link fs-4 "        aria-current="page" target="_self" href="/articles.html">Articles</a> </li>
+    <li class="nav-item mx-2"> <a class="nav-link fs-4 "        aria-current="page" target="_self" href="/books.html">Books</a> </li>
+    <li class="nav-item mx-2"> <a class="nav-link fs-4 " aria-current="page" target="_self" href="/albums.html">Albums</a> </li>
+    <li class="nav-item mx-2"> <a class="nav-link fs-4 "        aria-current="page" target="_self" href="/NoteTrainer/NoteTrainer.html">Note Trainer</a> </li>
+  </ul>
+</div>
+</div>
+</nav>
+<div id="outline-container-Article" class="outline-2 row container-md py-4 m-auto">
+<h2 id="Article">Loading Manga on Kindle Paperwhite 1 with Kindle Comic Converter</h2>
+<div class="outline-text-2" id="text-Article">
+<p>
+<b>Created: <span class="timestamp-wrapper"><span class="timestamp">&lt;2026-12-24 Thu&gt;</span></span></b>
+</p>
+</div>
+<div id="outline-container-ArticleAbstract" class="outline-3">
+<h3 id="ArticleAbstract">Abstract</h3>
+<div class="outline-text-3" id="text-ArticleAbstract">
+<p>
+A step-by-step guide to convert <code>.cbz</code> manga to MOBI for the first generation Kindle Paperwhite using <a href="https://github.com/ciromattia/kcc">Kindle Comic Converter</a> (KCC) in GUI mode on macOS. It covers the non-obvious device profile name, the required tools, and copying the result over USB. A ~472-885 MB volume becomes roughly 56-64 MB, so you can fit an entire arc on the small 1.4 GB internal storage.
+</p>
+</div>
+</div>
+<div id="outline-container-ArticleContent" class="outline-3">
+<h3 id="ArticleContent">Content</h3>
+<div class="outline-text-3" id="text-ArticleContent">
+</div>
+<div id="outline-container-org6d4ad56" class="outline-4">
+<h4 id="org6d4ad56">Requirements</h4>
+<div class="outline-text-4" id="text-org6d4ad56">
+<ul class="org-ul">
+<li>A Kindle Paperwhite 1st generation (PW1, 758x1024) with its USB cable. The same profile also works for the PW2.</li>
+<li>macOS (the steps below are for Apple Silicon; KCC also ships an Intel build).</li>
+<li>Your manga as <code>.cbz</code> (or <code>.zip</code>, <code>.pdf</code>, or a folder of images).</li>
+<li>Some free space on the Kindle: leave at least 200 MB available so the device keeps working smoothly. In the example at the end of this article, six volumes took about 356 MB out of 1.4 GB, leaving ~720 MB free.</li>
+<li>KCC 13.0.4, Kindle Previewer 4 (for <code>kindlegen</code>), and <code>7zz</code> (see next section).</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org2e443b6" class="outline-4">
+<h4 id="org2e443b6">Installation</h4>
+<div class="outline-text-4" id="text-org2e443b6">
+</div>
+<div id="outline-container-orga2f3379" class="outline-5">
+<h5 id="orga2f3379">1. Kindle Comic Converter</h5>
+<div class="outline-text-5" id="text-orga2f3379">
+<p>
+Download the macOS build from the <a href="https://github.com/ciromattia/kcc/releases">KCC releases page</a>: pick <code>kcc_macos_arm_*.*.*.dmg</code> for Apple Silicon Macs, or <code>kcc_macos_i386_*.*.*.dmg</code> for Intel. Open the DMG and drag <code>Kindle Comic Converter.app</code> into <code>/Applications</code>.
+</p>
+
+<blockquote>
+<p>
+Do not confuse KCC with the <code>kcc</code> command already present on macOS in <code>/usr/bin/kcc</code>: that one belongs to Kerberos, not to Kindle Comic Converter. The GUI app is what we use here.
+</p>
+</blockquote>
+</div>
+</div>
+<div id="outline-container-orgc1db640" class="outline-5">
+<h5 id="orgc1db640">2. KindleGen (needed for MOBI output)</h5>
+<div class="outline-text-5" id="text-orgc1db640">
+<p>
+KCC produces MOBI/AZW3 files using Amazon's <code>kindlegen</code>. Install <a href="https://kdp.amazon.com/en_US/help/topic/G202131170">Kindle Previewer 4</a> and KCC will autodetect <code>kindlegen</code> inside it (on this machine: <code>/Applications/Kindle Previewer 4.app/Contents/Resources/KFXGen/bin/kindlegen</code>).
+</p>
+</div>
+</div>
+<div id="outline-container-org4b5f887" class="outline-5">
+<h5 id="org4b5f887">3. 7-Zip (needed to read CBZ archives)</h5>
+<div class="outline-text-5" id="text-org4b5f887">
+<p>
+On macOS KCC looks for <code>7zz</code> to unpack <code>.cbz</code> archives. Install it with Homebrew:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-bash"><code><span style="color: #93E0E3;">brew</span> install sevenzip
+</code></pre>
+</div>
+
+<p>
+<code>sevenzip</code> provides <code>7zz</code> (as well as <code>7z</code> and <code>7za</code>). Close and reopen KCC after installing so it picks up the new tools; otherwise you may see <code>ERROR: 7z is missing!</code> or <code>ERROR: KindleGen is missing!</code>.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org3cbe975" class="outline-4">
+<h4 id="org3cbe975">Converting with the GUI</h4>
+<div class="outline-text-4" id="text-org3cbe975">
+<p>
+Launch <code>Kindle Comic Converter</code>. The default <b>easy mode</b> is all you need; you can leave the expert mode toggle at the top right alone.
+</p>
+</div>
+<div id="outline-container-org84d84c7" class="outline-5">
+<h5 id="org84d84c7">Step 1 - Select the device profile</h5>
+<div class="outline-text-5" id="text-org84d84c7">
+<p>
+In the <b>Device</b> dropdown choose <b>Kindle Paperwhite 5/6</b>.
+</p>
+
+
+<div id="org9863231" class="figure">
+<p><img src="./2026-12-24-KindleComicConverterPW1/01-device-dropdown.png" alt="01-device-dropdown.png" class="rounded mx-auto d-block img-fluid" />
+</p>
+<p><span class="figure-number">Figure 1: </span>The Device dropdown: Kindle Paperwhite 5/6 is the profile for PW1 and PW2</p>
+</div>
+
+<p>
+This is the confusing part: Amazon numbers hardware generations, not product names, so the <b>Kindle Paperwhite 1st gen</b> (5th generation Kindle) and <b>PW2</b> (6th generation) are called <code>Kindle Paperwhite 5/6</code> here. Internally this maps to KCC's <code>KPW</code> profile, which resizes pages to the native 758x1024 resolution. Do <code>not</code> pick <code>Kindle Paperwhite 7/10</code>, <code>Kindle Paperwhite 11</code>, <code>Kindle Voyage</code> or other 300 ppi profiles: they produce bigger files than your screen can show.
+</p>
+</div>
+</div>
+<div id="outline-container-org4ad5b16" class="outline-5">
+<h5 id="org4ad5b16">Step 2 - Format and reading direction</h5>
+<div class="outline-text-5" id="text-org4ad5b16">
+<p>
+Set the options as follows:
+</p>
+
+<ul class="org-ul">
+<li><b>Format</b>: <code>MOBI/AZW3</code>. Even though the file extension is <code>.mobi</code>, KCC writes a dual MOBI/AZW3 book that the PW1 native reader opens with fixed layout and panel view.</li>
+<li><b>Manga</b>: checked. This enables right-to-left reading and page splitting for manga.</li>
+</ul>
+
+
+<div id="org775ccf6" class="figure">
+<p><img src="./2026-12-24-KindleComicConverterPW1/02-settings.png" alt="02-settings.png" class="rounded mx-auto d-block img-fluid" />
+</p>
+<p><span class="figure-number">Figure 2: </span>Easy mode settings for PW1: Kindle Paperwhite 5/6, MOBI/AZW3, Manga checked</p>
+</div>
+
+<p>
+Leave the remaining processing options at their defaults: KCC crops margins, fixes black levels and compresses images automatically, which is what makes the files so much smaller than the source.
+</p>
+</div>
+</div>
+<div id="outline-container-orgd34ad18" class="outline-5">
+<h5 id="orgd34ad18">Step 3 - Add the CBZ files</h5>
+<div class="outline-text-5" id="text-orgd34ad18">
+<p>
+Drag and drop your <code>.cbz</code> volumes into the KCC window (or use the file button to select several at once). You can queue a whole batch.
+</p>
+
+
+<div id="org1b78dcf" class="figure">
+<p><img src="./2026-12-24-KindleComicConverterPW1/03-files-added.png" alt="03-files-added.png" class="rounded mx-auto d-block img-fluid" />
+</p>
+<p><span class="figure-number">Figure 3: </span>Berserk volumes v33-v38 added to KCC</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org47feeb4" class="outline-5">
+<h5 id="org47feeb4">Step 4 - Convert</h5>
+<div class="outline-text-5" id="text-org47feeb4">
+<p>
+Click <b>Convert</b> and wait. On this machine each Berserk volume took about 95 seconds. When it finishes, the <code>.mobi</code> files are written next to the original <code>.cbz</code> files (or to the output directory you configured).
+</p>
+
+
+<div id="orge9f214c" class="figure">
+<p><img src="./2026-12-24-KindleComicConverterPW1/04-conversion.png" alt="04-conversion.png" class="rounded mx-auto d-block img-fluid" />
+</p>
+<p><span class="figure-number">Figure 4: </span>Conversion completed</p>
+</div>
+
+
+<div id="org3ed0680" class="figure">
+<p><img src="./2026-12-24-KindleComicConverterPW1/05-output-mobi.png" alt="05-output-mobi.png" class="rounded mx-auto d-block img-fluid" />
+</p>
+<p><span class="figure-number">Figure 5: </span>Generated MOBI files alongside the original CBZ files</p>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-org4836e04" class="outline-4">
+<h4 id="org4836e04">Loading the MOBI files onto the PW1</h4>
+<div class="outline-text-4" id="text-org4836e04">
+<p>
+Connect the Kindle with the USB cable and unlock it if required. It mounts as <code>/Volumes/Kindle</code>. KCC does <b>not</b> send the books to the device: you have to <b>manually move the <code>.mobi</code> files into the <code>documents</code> folder</b> yourself. Open the output folder and the Kindle in two Finder windows, then drag the <code>.mobi</code> files into <code>/Volumes/Kindle/documents</code>.
+</p>
+
+<p>
+If you prefer the terminal, the equivalent manual copy is:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-bash"><code><span style="color: #93E0E3;">cp</span> /Volumes/BenkioHD/books/Berserk/*.mobi /Volumes/Kindle/documents/
+</code></pre>
+</div>
+
+<p>
+Eject the Kindle and wait a few seconds for the library to refresh; the manga appear alongside your books.
+</p>
+
+<p>
+Here are the real numbers from converting <code>Berserk</code> v33-v38 with these exact settings:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Volume</th>
+<th scope="col" class="org-left">Source CBZ</th>
+<th scope="col" class="org-left">Output MOBI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">v33</td>
+<td class="org-left">507 MB</td>
+<td class="org-left">61 MB</td>
+</tr>
+
+<tr>
+<td class="org-left">v34</td>
+<td class="org-left">525 MB</td>
+<td class="org-left">64 MB</td>
+</tr>
+
+<tr>
+<td class="org-left">v35</td>
+<td class="org-left">482 MB</td>
+<td class="org-left">58 MB</td>
+</tr>
+
+<tr>
+<td class="org-left">v36</td>
+<td class="org-left">472 MB</td>
+<td class="org-left">56 MB</td>
+</tr>
+
+<tr>
+<td class="org-left">v37</td>
+<td class="org-left">509 MB</td>
+<td class="org-left">59 MB</td>
+</tr>
+
+<tr>
+<td class="org-left">v38</td>
+<td class="org-left">885 MB</td>
+<td class="org-left">58 MB</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+All six volumes together used ~356 MB, leaving ~720 MB free on the 1.4 GB PW1.
+</p>
+
+<p>
+A few practical notes:
+</p>
+
+<ul class="org-ul">
+<li>Copy the <code>.mobi</code> files straight into <code>documents</code>. Do not re-save or edit their metadata with Calibre: touching KCC's fixed-layout MOBI (even just metadata) can break pagination and panel view.</li>
+<li>Panel view (virtual panels / zoom) is enabled from the <code>Aa</code> menu on the Kindle itself, not in KCC.</li>
+<li>Keep an eye on free space before dumping a whole series: stop when the device has ~200 MB left.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org720df7b" class="outline-4">
+<h4 id="org720df7b">Troubleshooting</h4>
+<div class="outline-text-4" id="text-org720df7b">
+<dl class="org-dl">
+<dt><code>ERROR: 7z is missing!</code></dt><dd>install <code>sevenzip</code> (<code>brew install sevenzip</code>) and restart KCC.</dd>
+<dt><code>ERROR: KindleGen is missing!</code></dt><dd>install Kindle Previewer 4 and restart KCC. If MOBI creation still fails, check that <code>kindlegen</code> runs from the terminal.</dd>
+<dt>Pages look tiny or have huge margins</dt><dd>you picked a 300 ppi profile for a newer device; switch back to <code>Kindle Paperwhite 5/6</code>.</dd>
+<dt>Reading order is reversed</dt><dd>make sure the <b>Manga</b> checkbox is checked for right-to-left manga, and that the Kindle's dark mode is off if colours look inverted.</dd>
+<dt>Book does not appear after USB copy</dt><dd>eject the Kindle properly and wait for it to re-index, or try a different USB cable.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org08de874" class="outline-4">
+<h4 id="org08de874">Appendix: Terminal alternative</h4>
+<div class="outline-text-4" id="text-org08de874">
+<p>
+The GUI is recommended, but if you prefer the command line you can run KCC's <code>kcc-c2e.py</code> script from a <a href="https://github.com/ciromattia/kcc">source checkout</a>. First install the Python requirements in a virtual environment, then run:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-bash"><code><span style="color: #F0DFAF; font-weight: bold;">export</span> <span style="color: #DFAF8F;">PATH</span>=<span style="color: #CC9393;">"/Applications/Kindle Previewer 4.app/Contents/Resources/KFXGen/bin:/opt/homebrew/bin:</span><span style="color: #DCDCCC;">$</span><span style="color: #DFAF8F;">PATH</span><span style="color: #CC9393;">"</span>
+<span style="color: #93E0E3;">uv</span> run --python 3.14 --with-requirements requirements.txt python kcc-c2e.py \
+  -p KPW -f MOBI -m -o /Volumes/Kindle/documents \
+  <span style="color: #CC9393;">"/Volumes/BenkioHD/books/Berserk/Berserk v33 (2010) (Digital) (danke-Empire).cbz"</span>
+</code></pre>
+</div>
+
+<p>
+The flags correspond to the GUI choices above: <code>-p KPW</code> is <code>Kindle Paperwhite 5/6</code> (758x1024), <code>-f MOBI</code> is <code>MOBI/AZW3</code>, and <code>-m</code> is the <b>Manga</b> checkbox. Add more files as extra arguments to convert a batch.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ArticleConclusions" class="outline-3">
+<h3 id="ArticleConclusions">Conclusions</h3>
+<div class="outline-text-3" id="text-ArticleConclusions">
+<p>
+Kindle Comic Converter turns high-resolution <code>.cbz</code> manga into crisp, small MOBI files that the Kindle Paperwhite 1 reads natively. The only real trap is the device name: on this first generation Paperwhite, select <b>Kindle Paperwhite 5/6</b>, choose <code>MOBI/AZW3</code> and tick <b>Manga</b>, then drop the files on <code>documents</code> over USB. With roughly 60 MB per volume, even the tiny 1.4 GB storage holds a comfortable amount of manga.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ShareButtons" class="outline-2 row container p-4">
+<h2 id="ShareButtons">Share Buttons</h2>
+<div class="outline-text-2" id="text-ShareButtons">
+<!-- AddToAny BEGIN -->
+<hr>
+<div class="a2a_kit a2a_kit_size_32 a2a_default_style">
+<a class="a2a_dd" href="https://www.addtoany.com/share"></a>
+<a class="a2a_button_facebook"></a>
+<a class="a2a_button_twitter"></a>
+<a class="a2a_button_whatsapp"></a>
+<a class="a2a_button_telegram"></a>
+<a class="a2a_button_linkedin"></a>
+<a class="a2a_button_email"></a>
+</div>
+<script async src="https://static.addtoany.com/menu/page.js"></script>
+<!-- AddToAny END -->
+
+<script type="text/javascript">
+$(function() {
+  $('#text-table-of-contents > ul li').first().css("display", "none");
+  $('#text-table-of-contents > ul li').last().css("display", "none");
+  $('#table-of-contents').addClass("visible-lg")
+});
+  document.getElementById("content").classList.add("container-fluid","p-0");
+  document.getElementById("text-navbar").classList.add("container-fluid");
+  document.getElementById("outline-container-navbar").setAttribute("data-bs-theme", "dark");
+  document.getElementById("text-Article").classList.add("text-center");
+  $('.outline-3').addClass("m-auto").addClass("col-10");
+  document.getElementById("text-ShareButtons").classList.add("m-auto", "col-10");
+</script>
+</div>
+</div>
+</div>
+</body>
+</html>
