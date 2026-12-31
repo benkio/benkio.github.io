@@ -1,4 +1,5 @@
-module Wave exposing (Wave(..), waveToString, toWave)
+module Wave exposing (Wave(..), toWave, waveToString)
+
 
 type Wave
     = Sine
