@@ -152,3 +152,10 @@ code {
 .vh-50 {
     height: 50vh!important
 }
+
+/* Let the text of the book/album buttons be selected and copied */
+.btn.text-wrap,
+.dropdown-item {
+  -webkit-user-select: text;
+  user-select: text;
+}

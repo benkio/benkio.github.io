@@ -16,3 +16,20 @@ function elementSearch(type, withDropdown) {
     }
   });
 }
+
+/* Selecting the text of a book/album button with the mouse must not
+   follow the link or toggle the dropdown: swallow the click that ends
+   a text selection. */
+document.addEventListener(
+  "click",
+  function (event) {
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed) return;
+    var button = event.target.closest && event.target.closest(".btn.text-wrap, .dropdown-item");
+    if (button && selection.containsNode(button, true)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  },
+  true
+);
