@@ -22,6 +22,8 @@ jobs:
       #    anonymous).
       #  - amazon (any subdomain) answers 503 to every request coming from
       #    GitHub runners.
+      #  - goodreads answers 503 to GitHub runners (200 from a normal
+      #    connection).
       #  - mitp-content-server.mit.edu times out from GitHub runners (it
       #    answers 200 from a normal connection).
       #  - trechitarre.com serves an incomplete certificate chain (works in
@@ -49,6 +51,7 @@ jobs:
             --exclude "^https://www\.linkedin\.com/"
             --exclude "^https://github\.com/benkio/AdventOfCode$"
             --exclude "^https://([a-z]+\.)?amazon\."
+            --exclude "^https://www\.goodreads\.com/"
             --exclude "^https://mitp-content-server\.mit\.edu/"
             --exclude "^https://www\.trechitarre\.com/"
             --exclude "^https://antoniopisacane\.com/"
