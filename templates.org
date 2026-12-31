@@ -199,7 +199,7 @@ Given a CVS file path:
      buttonTitle (getTypeTitle type content) ;; title
      buttonsHtml (concat
                   "<div class=\"col my-1\">"
-                  "<a role=\"button\" class=\"w-100 btn text-wrap "
+                  "<a role=\"button\" draggable=\"false\" class=\"w-100 btn text-wrap "
                   type
                   " "
                   buttonStyleClass
@@ -233,7 +233,7 @@ Given a CVS file path:
      elemTitle     (getTypeTitle type csvLine)
      elemSubtitle  (if (string-equal "" (getTypeSubtitle type csvLine)) "" (concat "<br><span><small>" (getTypeSubtitle type csvLine) "</span></small>"))
      elemExtra     (if (string-equal "wantedAlbum" type) (concat "<br>" (nth 2 csvLine)) "") ;; wantedAlbum price
-     dropdownLink (concat  "<li><a class=\"dropdown-item "
+     dropdownLink (concat  "<li><a draggable=\"false\" class=\"dropdown-item "
                            type
                            "\" href=\""
                            elemLink
