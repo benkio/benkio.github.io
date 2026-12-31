@@ -150,17 +150,18 @@ view model =
 
 noteTrainerControls : Model -> Html Msg
 noteTrainerControls model =
-    div []
+    div [ class "mb-3" ]
         [ div
-            [ style "display" "flex"
+            [ class "gap-3"
+            , style "display" "flex"
             , style "flex-direction" "row"
             , style "justify-content" "center"
             , style "align-items" "center"
             ]
             [ div [ style "margin-right" ".5em" ] [ p [ id "bpmSliderValue", style "font-size" "large", style "margin" "auto" ] [ text ("BPM: " ++ fromInt model.bpm) ] ]
             , div [ style "margin-right" ".5em", style "margin-left" ".5em" ] [ startButton model.isPlaying ]
-            , div [ style "text-align" "center", style "margin-left" ".5em" ]
-                [ p [ style "margin-bottom" "0px" ] [ text "🔉" ]
+            , div [ class "d-flex flex-column align-items-center", style "text-align" "center", style "margin-left" ".5em" ]
+                [ p [ class "mb-1", style "margin-bottom" "0px" ] [ text "🔉" ]
                 , input
                     [ type_ "range"
                     , A.min "0"
@@ -194,7 +195,7 @@ startButton isPlaying =
         , style "margin" "auto"
         , style "margin-bottom" "1em"
         , style "margin-top" "1em"
-        , class "btn"
+        , class "btn btn-lg px-4 shadow-sm"
         , class btnClass
         , onClick msg
         ]
@@ -203,7 +204,7 @@ startButton isPlaying =
 
 slider : Int -> Html Msg
 slider bpm =
-    div [ style "max-width" "500px", style "margin" "auto" ]
+    div [ class "mb-4 px-3", style "max-width" "500px", style "margin" "0 auto 1em auto", style "padding" "0 1em" ]
         [ input
             [ type_ "range"
             , A.min "20"
@@ -211,7 +212,7 @@ slider bpm =
             , value (fromInt bpm)
             , id "bpmSlider"
             , step "5"
-            , style "margin-top" "1em"
+            , class "form-range"
             , onInput (toInt >> withDefault 60 >> BpmChanged)
             ]
             []
@@ -223,10 +224,11 @@ viewMusic music =
     case music of
         Melody n ->
             div
-                [ style "min-width" "300px"
+                [ class "my-4 text-center"
+                , style "min-width" "300px"
                 , style "text-align" "center"
                 ]
-                [ p [ style "font-size" "13em" ] [ text n.name ]
+                [ p [ class "m-0", style "font-size" "10em", style "margin" "0", style "line-height" "1.1" ] [ text n.name ]
                 ]
 
         Harmony h ->
@@ -235,7 +237,8 @@ viewMusic music =
                     chordToString h
             in
             div
-                [ style "min-width" "300px"
+                [ class "my-4 gap-3"
+                , style "min-width" "300px"
                 , style "display" "flex"
                 , style "flex-direction" "row"
                 , style "justify-content" "center"
@@ -248,19 +251,18 @@ viewMusic music =
 
 optionPanel : Model -> Html Msg
 optionPanel model =
-    div [ class "panel-group", style "text-align" "center", style "margin" "1em auto", style "max-width" "500px" ]
-        [ div [ class "panel", class "panel-default" ]
-            [ div [ class "panel-heading" ]
-                [ h4 [ class "panel-title" ]
-                    [ a [ attribute "data-toggle" "collapse", href "#collapseOptions" ]
-                        [ text "Note Trainer Options"
-                        ]
-                    ]
-                ]
-            , div [ id "collapseOptions", class "panel-collapse", class "collapse" ]
-                [ panelBody model
-                ]
+    div [ class "card bg-dark text-light border-secondary mx-auto my-4 shadow", style "max-width" "500px" ]
+        [ button
+            [ class "btn btn-outline-secondary w-100 py-3 rounded-bottom-0 fs-5"
+            , type_ "button"
+            , attribute "data-bs-toggle" "collapse"
+            , attribute "data-bs-target" "#collapseOptions"
+            , attribute "aria-expanded" "false"
+            , attribute "aria-controls" "collapseOptions"
             ]
+            [ text "Note Trainer Options" ]
+        , div [ id "collapseOptions", class "collapse" ]
+            [ panelBody model ]
         ]
 
 
@@ -270,21 +272,23 @@ panelBody model =
         ( chromaticScaleClass, tonalityClass, tonalityKey ) =
             case model.filter of
                 ChromaticScale ->
-                    ( "btn-primary", "btn-link", Nothing )
+                    ( "btn-primary", "btn-outline-primary", Nothing )
 
                 ByNoteTonality n ->
-                    ( "btn-link", "btn-primary", Just n.name )
+                    ( "btn-outline-primary", "btn-primary", Just n.name )
+
+        radio msg isChecked labelText =
+            div [ class "form-check form-check-inline mx-3" ]
+                [ input [ class "form-check-input", name "outputRadio", type_ "radio", onCheck (\_ -> msg), checked isChecked ] []
+                , label [ class "form-check-label" ] [ text labelText ]
+                ]
     in
-    div [ class "panel-body" ]
-        [ div []
-            [ label [ style "display" "inline-block", style "color" "black", style "margin-right" "1em" ] [ text "Waveform" ]
+    div [ class "card-body p-4 d-flex flex-column align-items-center gap-4" ]
+        [ div [ class "d-flex align-items-center gap-2" ]
+            [ label [ class "form-label mb-0", A.for "waveForm" ] [ text "Waveform" ]
             , select
                 [ id "waveForm"
-                , style "color" "black"
-                , style "min-width" "80px"
-                , style "margin" "auto"
-                , style "margin-bottom" "1em"
-                , style "margin-top" "1em"
+                , class "form-select w-auto"
                 , onChange WaveChanged
                 ]
                 [ option [ selected True, value "sine" ] [ text "Sine" ]
@@ -293,19 +297,20 @@ panelBody model =
                 , option [ value "sawtooth" ] [ text "Sawtooth" ]
                 ]
             ]
-        , div [ class "btn-group" ]
+        , div [ class "btn-group my-2" ]
             [ button
                 [ class "btn"
                 , class chromaticScaleClass
+                , type_ "button"
                 , onClick (FilterChange ChromaticScale)
                 ]
                 [ text "Chromatic Scale" ]
             , tonalityButtonGroup tonalityClass tonalityKey
             ]
         , div []
-            [ label [ class "radio-inline" ] [ input [ name "outputRadio", type_ "radio", onCheck (\v -> OutputChange Triad), checked (model.outputType == Triad) ] [], span [ style "color" "black" ] [ text " Triads" ] ]
-            , label [ class "radio-inline" ] [ input [ name "outputRadio", type_ "radio", onCheck (\v -> OutputChange Tetrad), checked (model.outputType == Tetrad) ] [], span [ style "color" "black" ] [ text " Tetrad" ] ]
-            , label [ class "radio-inline" ] [ input [ name "outputRadio", type_ "radio", onCheck (\v -> OutputChange SingleNote), checked (model.outputType == SingleNote) ] [], span [ style "color" "black" ] [ text " Note" ] ]
+            [ radio (OutputChange Triad) (model.outputType == Triad) "Triads"
+            , radio (OutputChange Tetrad) (model.outputType == Tetrad) "Tetrad"
+            , radio (OutputChange SingleNote) (model.outputType == SingleNote) "Note"
             ]
         ]
 
@@ -316,25 +321,34 @@ tonalityButtonGroup tonalityClass tonalityKey =
         menuElements =
             L.map
                 (\n ->
-                    case (M.map ((==) n.name) >> withDefault False) tonalityKey of
-                        True ->
-                            li [] [ a [ onClick (FilterChange (ByNoteTonality n)), class "bg-primary" ] [ text n.name ] ]
+                    let
+                        activeClass =
+                            if (M.map ((==) n.name) >> withDefault False) tonalityKey then
+                                " active"
 
-                        False ->
-                            li [] [ a [ onClick (FilterChange (ByNoteTonality n)) ] [ text n.name ] ]
+                            else
+                                ""
+                    in
+                    li []
+                        [ button
+                            [ type_ "button"
+                            , class ("dropdown-item" ++ activeClass)
+                            , onClick (FilterChange (ByNoteTonality n))
+                            ]
+                            [ text n.name ]
+                        ]
                 )
                 allNotes
     in
     div [ class "btn-group" ]
         [ button
             [ id "byTonalityDropdown"
-            , class "btn"
+            , class "btn dropdown-toggle"
             , class tonalityClass
-            , class "dropdown-toggle"
-            , attribute "data-toggle" "dropdown"
+            , type_ "button"
+            , attribute "data-bs-toggle" "dropdown"
+            , attribute "aria-expanded" "false"
             ]
-            [ text ((M.map (append "Tonality ") >> withDefault "By Tonality") tonalityKey)
-            , span [ class "caret" ] []
-            ]
-        , ul [ class "dropdown-menu", class "pre-scrollable", attribute "role" "menu" ] menuElements
+            [ text ((M.map (append "Tonality ") >> withDefault "By Tonality") tonalityKey) ]
+        , ul [ class "dropdown-menu dropdown-menu-dark", style "max-height" "250px", style "overflow-y" "auto" ] menuElements
         ]

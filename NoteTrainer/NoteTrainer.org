@@ -28,17 +28,18 @@
 * Note Trainer
 :PROPERTIES:
 :CUSTOM_ID: NoteTrainer
-:HTML_HEADLINE_CLASS: m-auto col-md-10 text-center
+:HTML_CONTAINER_CLASS: row container-md py-4 m-auto
+:HTML_HEADLINE_CLASS: text-center
 :END:
 
 #+BEGIN_EXPORT HTML
-<div id="NoteTrainer"></div>
+<div id="NoteTrainerApp"></div>
 #+END_EXPORT
 
 #+name: embedElm
 #+begin_src javascript :exports none
   var app = Elm.Main.init({
-      node: document.getElementById('NoteTrainer')
+      node: document.getElementById('NoteTrainerApp')
   });
 
   var audioCtx;

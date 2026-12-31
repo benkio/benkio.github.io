@@ -7140,6 +7140,7 @@ var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id'
 var $author$project$Main$VolumeChanged = function (a) {
 	return {$: 'VolumeChanged', a: a};
 };
+var $elm$html$Html$Attributes$class = $elm$html$Html$Attributes$stringProperty('className');
 var $elm$html$Html$input = _VirtualDom_node('input');
 var $elm$html$Html$Attributes$max = $elm$html$Html$Attributes$stringProperty('max');
 var $elm$html$Html$Attributes$min = $elm$html$Html$Attributes$stringProperty('min');
@@ -7181,7 +7182,6 @@ var $elm$html$Html$p = _VirtualDom_node('p');
 var $author$project$Main$Start = {$: 'Start'};
 var $author$project$Main$Stop = {$: 'Stop'};
 var $elm$html$Html$button = _VirtualDom_node('button');
-var $elm$html$Html$Attributes$class = $elm$html$Html$Attributes$stringProperty('className');
 var $elm$virtual_dom$VirtualDom$Normal = function (a) {
 	return {$: 'Normal', a: a};
 };
@@ -7221,7 +7221,7 @@ var $author$project$Main$startButton = function (isPlaying) {
 				A2($elm$html$Html$Attributes$style, 'margin', 'auto'),
 				A2($elm$html$Html$Attributes$style, 'margin-bottom', '1em'),
 				A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
-				$elm$html$Html$Attributes$class('btn'),
+				$elm$html$Html$Attributes$class('btn btn-lg px-4 shadow-sm'),
 				$elm$html$Html$Attributes$class(btnClass),
 				$elm$html$Html$Events$onClick(msg)
 			]),
@@ -7235,13 +7235,17 @@ var $elm$html$Html$Attributes$value = $elm$html$Html$Attributes$stringProperty('
 var $author$project$Main$noteTrainerControls = function (model) {
 	return A2(
 		$elm$html$Html$div,
-		_List_Nil,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('mb-3')
+			]),
 		_List_fromArray(
 			[
 				A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
+						$elm$html$Html$Attributes$class('gap-3'),
 						A2($elm$html$Html$Attributes$style, 'display', 'flex'),
 						A2($elm$html$Html$Attributes$style, 'flex-direction', 'row'),
 						A2($elm$html$Html$Attributes$style, 'justify-content', 'center'),
@@ -7286,6 +7290,7 @@ var $author$project$Main$noteTrainerControls = function (model) {
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
+								$elm$html$Html$Attributes$class('d-flex flex-column align-items-center'),
 								A2($elm$html$Html$Attributes$style, 'text-align', 'center'),
 								A2($elm$html$Html$Attributes$style, 'margin-left', '.5em')
 							]),
@@ -7295,6 +7300,7 @@ var $author$project$Main$noteTrainerControls = function (model) {
 								$elm$html$Html$p,
 								_List_fromArray(
 									[
+										$elm$html$Html$Attributes$class('mb-1'),
 										A2($elm$html$Html$Attributes$style, 'margin-bottom', '0px')
 									]),
 								_List_fromArray(
@@ -7328,7 +7334,6 @@ var $author$project$Main$noteTrainerControls = function (model) {
 					]))
 			]));
 };
-var $elm$html$Html$a = _VirtualDom_node('a');
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
 		return A2(
@@ -7337,13 +7342,6 @@ var $elm$virtual_dom$VirtualDom$attribute = F2(
 			_VirtualDom_noJavaScriptOrHtmlUri(value));
 	});
 var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
-var $elm$html$Html$h4 = _VirtualDom_node('h4');
-var $elm$html$Html$Attributes$href = function (url) {
-	return A2(
-		$elm$html$Html$Attributes$stringProperty,
-		'href',
-		_VirtualDom_noJavaScriptUri(url));
-};
 var $author$project$Main$FilterChange = function (a) {
 	return {$: 'FilterChange', a: a};
 };
@@ -7364,6 +7362,7 @@ var $elm$html$Html$Attributes$boolProperty = F2(
 			$elm$json$Json$Encode$bool(bool));
 	});
 var $elm$html$Html$Attributes$checked = $elm$html$Html$Attributes$boolProperty('checked');
+var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
 var $elm$html$Html$label = _VirtualDom_node('label');
 var $elm$html$Html$Attributes$name = $elm$html$Html$Attributes$stringProperty('name');
 var $elm_community$html_extra$Html$Events$Extra$onChange = function (onChangeAction) {
@@ -7387,7 +7386,6 @@ var $elm$html$Html$Events$onCheck = function (tagger) {
 var $elm$html$Html$option = _VirtualDom_node('option');
 var $elm$html$Html$select = _VirtualDom_node('select');
 var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
-var $elm$html$Html$span = _VirtualDom_node('span');
 var $author$project$Filter$ByNoteTonality = function (a) {
 	return {$: 'ByNoteTonality', a: a};
 };
@@ -7409,51 +7407,31 @@ var $author$project$Main$tonalityButtonGroup = F2(
 		var menuElements = A2(
 			$elm$core$List$map,
 			function (n) {
-				var _v0 = A2(
+				var activeClass = A2(
 					$elm$core$Basics$composeR,
 					$elm$core$Maybe$map(
 						$elm$core$Basics$eq(n.name)),
-					$elm$core$Maybe$withDefault(false))(tonalityKey);
-				if (_v0) {
-					return A2(
-						$elm$html$Html$li,
-						_List_Nil,
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$a,
-								_List_fromArray(
-									[
-										$elm$html$Html$Events$onClick(
-										$author$project$Main$FilterChange(
-											$author$project$Filter$ByNoteTonality(n))),
-										$elm$html$Html$Attributes$class('bg-primary')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(n.name)
-									]))
-							]));
-				} else {
-					return A2(
-						$elm$html$Html$li,
-						_List_Nil,
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$a,
-								_List_fromArray(
-									[
-										$elm$html$Html$Events$onClick(
-										$author$project$Main$FilterChange(
-											$author$project$Filter$ByNoteTonality(n)))
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(n.name)
-									]))
-							]));
-				}
+					$elm$core$Maybe$withDefault(false))(tonalityKey) ? ' active' : '';
+				return A2(
+					$elm$html$Html$li,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Attributes$class('dropdown-item' + activeClass),
+									$elm$html$Html$Events$onClick(
+									$author$project$Main$FilterChange(
+										$author$project$Filter$ByNoteTonality(n)))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(n.name)
+								]))
+						]));
 			},
 			$author$project$Music$allNotes);
 		return A2(
@@ -7469,10 +7447,11 @@ var $author$project$Main$tonalityButtonGroup = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$Attributes$id('byTonalityDropdown'),
-							$elm$html$Html$Attributes$class('btn'),
+							$elm$html$Html$Attributes$class('btn dropdown-toggle'),
 							$elm$html$Html$Attributes$class(tonalityClass),
-							$elm$html$Html$Attributes$class('dropdown-toggle'),
-							A2($elm$html$Html$Attributes$attribute, 'data-toggle', 'dropdown')
+							$elm$html$Html$Attributes$type_('button'),
+							A2($elm$html$Html$Attributes$attribute, 'data-bs-toggle', 'dropdown'),
+							A2($elm$html$Html$Attributes$attribute, 'aria-expanded', 'false')
 						]),
 					_List_fromArray(
 						[
@@ -7481,35 +7460,64 @@ var $author$project$Main$tonalityButtonGroup = F2(
 								$elm$core$Basics$composeR,
 								$elm$core$Maybe$map(
 									$elm$core$String$append('Tonality ')),
-								$elm$core$Maybe$withDefault('By Tonality'))(tonalityKey)),
-							A2(
-							$elm$html$Html$span,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('caret')
-								]),
-							_List_Nil)
+								$elm$core$Maybe$withDefault('By Tonality'))(tonalityKey))
 						])),
 					A2(
 					$elm$html$Html$ul,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('dropdown-menu'),
-							$elm$html$Html$Attributes$class('pre-scrollable'),
-							A2($elm$html$Html$Attributes$attribute, 'role', 'menu')
+							$elm$html$Html$Attributes$class('dropdown-menu dropdown-menu-dark'),
+							A2($elm$html$Html$Attributes$style, 'max-height', '250px'),
+							A2($elm$html$Html$Attributes$style, 'overflow-y', 'auto')
 						]),
 					menuElements)
 				]));
 	});
 var $author$project$Main$panelBody = function (model) {
+	var radio = F3(
+		function (msg, isChecked, labelText) {
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('form-check form-check-inline mx-3')
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$input,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('form-check-input'),
+								$elm$html$Html$Attributes$name('outputRadio'),
+								$elm$html$Html$Attributes$type_('radio'),
+								$elm$html$Html$Events$onCheck(
+								function (_v2) {
+									return msg;
+								}),
+								$elm$html$Html$Attributes$checked(isChecked)
+							]),
+						_List_Nil),
+						A2(
+						$elm$html$Html$label,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('form-check-label')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(labelText)
+							]))
+					]));
+		});
 	var _v0 = function () {
 		var _v1 = model.filter;
 		if (_v1.$ === 'ChromaticScale') {
-			return _Utils_Tuple3('btn-primary', 'btn-link', $elm$core$Maybe$Nothing);
+			return _Utils_Tuple3('btn-primary', 'btn-outline-primary', $elm$core$Maybe$Nothing);
 		} else {
 			var n = _v1.a;
 			return _Utils_Tuple3(
-				'btn-link',
+				'btn-outline-primary',
 				'btn-primary',
 				$elm$core$Maybe$Just(n.name));
 		}
@@ -7521,22 +7529,24 @@ var $author$project$Main$panelBody = function (model) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
-				$elm$html$Html$Attributes$class('panel-body')
+				$elm$html$Html$Attributes$class('card-body p-4 d-flex flex-column align-items-center gap-4')
 			]),
 		_List_fromArray(
 			[
 				A2(
 				$elm$html$Html$div,
-				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('d-flex align-items-center gap-2')
+					]),
 				_List_fromArray(
 					[
 						A2(
 						$elm$html$Html$label,
 						_List_fromArray(
 							[
-								A2($elm$html$Html$Attributes$style, 'display', 'inline-block'),
-								A2($elm$html$Html$Attributes$style, 'color', 'black'),
-								A2($elm$html$Html$Attributes$style, 'margin-right', '1em')
+								$elm$html$Html$Attributes$class('form-label mb-0'),
+								$elm$html$Html$Attributes$for('waveForm')
 							]),
 						_List_fromArray(
 							[
@@ -7547,11 +7557,7 @@ var $author$project$Main$panelBody = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$Attributes$id('waveForm'),
-								A2($elm$html$Html$Attributes$style, 'color', 'black'),
-								A2($elm$html$Html$Attributes$style, 'min-width', '80px'),
-								A2($elm$html$Html$Attributes$style, 'margin', 'auto'),
-								A2($elm$html$Html$Attributes$style, 'margin-bottom', '1em'),
-								A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
+								$elm$html$Html$Attributes$class('form-select w-auto'),
 								$elm_community$html_extra$Html$Events$Extra$onChange($author$project$Main$WaveChanged)
 							]),
 						_List_fromArray(
@@ -7603,7 +7609,7 @@ var $author$project$Main$panelBody = function (model) {
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('btn-group')
+						$elm$html$Html$Attributes$class('btn-group my-2')
 					]),
 				_List_fromArray(
 					[
@@ -7613,6 +7619,7 @@ var $author$project$Main$panelBody = function (model) {
 							[
 								$elm$html$Html$Attributes$class('btn'),
 								$elm$html$Html$Attributes$class(chromaticScaleClass),
+								$elm$html$Html$Attributes$type_('button'),
 								$elm$html$Html$Events$onClick(
 								$author$project$Main$FilterChange($author$project$Filter$ChromaticScale))
 							]),
@@ -7627,105 +7634,21 @@ var $author$project$Main$panelBody = function (model) {
 				_List_Nil,
 				_List_fromArray(
 					[
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$Triad);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$Triad))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Triads')
-									]))
-							])),
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$Tetrad);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$Tetrad))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Tetrad')
-									]))
-							])),
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$SingleNote);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$SingleNote))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Note')
-									]))
-							]))
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$Triad),
+						_Utils_eq(model.outputType, $author$project$Filter$Triad),
+						'Triads'),
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$Tetrad),
+						_Utils_eq(model.outputType, $author$project$Filter$Tetrad),
+						'Tetrad'),
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$SingleNote),
+						_Utils_eq(model.outputType, $author$project$Filter$SingleNote),
+						'Note')
 					]))
 			]));
 };
@@ -7734,63 +7657,36 @@ var $author$project$Main$optionPanel = function (model) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
-				$elm$html$Html$Attributes$class('panel-group'),
-				A2($elm$html$Html$Attributes$style, 'text-align', 'center'),
-				A2($elm$html$Html$Attributes$style, 'margin', '1em auto'),
+				$elm$html$Html$Attributes$class('card bg-dark text-light border-secondary mx-auto my-4 shadow'),
 				A2($elm$html$Html$Attributes$style, 'max-width', '500px')
 			]),
 		_List_fromArray(
 			[
 				A2(
-				$elm$html$Html$div,
+				$elm$html$Html$button,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('panel'),
-						$elm$html$Html$Attributes$class('panel-default')
+						$elm$html$Html$Attributes$class('btn btn-outline-secondary w-100 py-3 rounded-bottom-0 fs-5'),
+						$elm$html$Html$Attributes$type_('button'),
+						A2($elm$html$Html$Attributes$attribute, 'data-bs-toggle', 'collapse'),
+						A2($elm$html$Html$Attributes$attribute, 'data-bs-target', '#collapseOptions'),
+						A2($elm$html$Html$Attributes$attribute, 'aria-expanded', 'false'),
+						A2($elm$html$Html$Attributes$attribute, 'aria-controls', 'collapseOptions')
 					]),
 				_List_fromArray(
 					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('panel-heading')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$h4,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('panel-title')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$a,
-										_List_fromArray(
-											[
-												A2($elm$html$Html$Attributes$attribute, 'data-toggle', 'collapse'),
-												$elm$html$Html$Attributes$href('#collapseOptions')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Note Trainer Options')
-											]))
-									]))
-							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$id('collapseOptions'),
-								$elm$html$Html$Attributes$class('panel-collapse'),
-								$elm$html$Html$Attributes$class('collapse')
-							]),
-						_List_fromArray(
-							[
-								$author$project$Main$panelBody(model)
-							]))
+						$elm$html$Html$text('Note Trainer Options')
+					])),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$id('collapseOptions'),
+						$elm$html$Html$Attributes$class('collapse')
+					]),
+				_List_fromArray(
+					[
+						$author$project$Main$panelBody(model)
 					]))
 			]));
 };
@@ -7805,8 +7701,10 @@ var $author$project$Main$slider = function (bpm) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
+				$elm$html$Html$Attributes$class('mb-4 px-3'),
 				A2($elm$html$Html$Attributes$style, 'max-width', '500px'),
-				A2($elm$html$Html$Attributes$style, 'margin', 'auto')
+				A2($elm$html$Html$Attributes$style, 'margin', '0 auto 1em auto'),
+				A2($elm$html$Html$Attributes$style, 'padding', '0 1em')
 			]),
 		_List_fromArray(
 			[
@@ -7821,7 +7719,7 @@ var $author$project$Main$slider = function (bpm) {
 						$elm$core$String$fromInt(bpm)),
 						$elm$html$Html$Attributes$id('bpmSlider'),
 						$elm$html$Html$Attributes$step('5'),
-						A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
+						$elm$html$Html$Attributes$class('form-range'),
 						$elm$html$Html$Events$onInput(
 						A2(
 							$elm$core$Basics$composeR,
@@ -7878,6 +7776,7 @@ var $author$project$Main$viewMusic = function (music) {
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
+					$elm$html$Html$Attributes$class('my-4 text-center'),
 					A2($elm$html$Html$Attributes$style, 'min-width', '300px'),
 					A2($elm$html$Html$Attributes$style, 'text-align', 'center')
 				]),
@@ -7887,7 +7786,10 @@ var $author$project$Main$viewMusic = function (music) {
 					$elm$html$Html$p,
 					_List_fromArray(
 						[
-							A2($elm$html$Html$Attributes$style, 'font-size', '13em')
+							$elm$html$Html$Attributes$class('m-0'),
+							A2($elm$html$Html$Attributes$style, 'font-size', '10em'),
+							A2($elm$html$Html$Attributes$style, 'margin', '0'),
+							A2($elm$html$Html$Attributes$style, 'line-height', '1.1')
 						]),
 					_List_fromArray(
 						[
@@ -7901,6 +7803,7 @@ var $author$project$Main$viewMusic = function (music) {
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
+					$elm$html$Html$Attributes$class('my-4 gap-3'),
 					A2($elm$html$Html$Attributes$style, 'min-width', '300px'),
 					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
 					A2($elm$html$Html$Attributes$style, 'flex-direction', 'row'),
