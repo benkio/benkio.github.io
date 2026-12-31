@@ -77,7 +77,7 @@ function A9(fun, a, b, c, d, e, f, g, h, i) {
   return fun.a === 9 ? fun.f(a, b, c, d, e, f, g, h, i) : fun(a)(b)(c)(d)(e)(f)(g)(h)(i);
 }
 
-console.warn('Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.1/optimize for better performance and smaller assets.');
+console.warn('Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.');
 
 
 // EQUALITY
@@ -1458,7 +1458,7 @@ function _Json_runHelp(decoder, value)
 			// TODO test perf of Object.keys and switch when support is good enough
 			for (var key in value)
 			{
-				if (value.hasOwnProperty(key))
+				if (Object.prototype.hasOwnProperty.call(value, key))
 				{
 					var result = _Json_runHelp(decoder.b, value[key]);
 					if (!$elm$core$Result$isOk(result))
@@ -1627,7 +1627,11 @@ function _Json_emptyObject() { return {}; }
 
 var _Json_addField = F3(function(key, value, object)
 {
-	object[key] = _Json_unwrap(value);
+	var unwrapped = _Json_unwrap(value);
+	if (!(key === 'toJSON' && typeof unwrapped === 'function'))
+	{
+		object[key] = unwrapped;
+	}
 	return object;
 });
 
@@ -2618,45 +2622,64 @@ var _VirtualDom_attributeNS = F3(function(namespace, key, value)
 
 
 // XSS ATTACK VECTOR CHECKS
+//
+// For some reason, tabs can appear in href protocols and it still works.
+// So '\tjava\tSCRIPT:alert("!!!")' and 'javascript:alert("!!!")' are the same
+// in practice. That is why _VirtualDom_RE_js and _VirtualDom_RE_js_html look
+// so freaky.
+//
+// Pulling the regular expressions out to the top level gives a slight speed
+// boost in small benchmarks (4-10%) but hoisting values to reduce allocation
+// can be unpredictable in large programs where JIT may have a harder time with
+// functions are not fully self-contained. The benefit is more that the js and
+// js_html ones are so weird that I prefer to see them near each other.
+
+
+var _VirtualDom_RE_script = /(^|:)script$/i;
+var _VirtualDom_RE_on_formAction = /^(on|formAction$)/i;
+var _VirtualDom_RE_js = /^[\0-\x20\s]*j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:/i;
+var _VirtualDom_RE_js_html = /^[\0-\x20\s]*(j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:|d\s*a\s*t\s*a\s*:\s*t\s*e\s*x\s*t\s*\/\s*h\s*t\s*m\s*l\s*(,|;))/i;
 
 
 function _VirtualDom_noScript(tag)
 {
-	return tag == 'script' ? 'p' : tag;
+	return _VirtualDom_RE_script.test(tag) ? 'p' : tag;
 }
 
 function _VirtualDom_noOnOrFormAction(key)
 {
-	return /^(on|formAction$)/i.test(key) ? 'data-' + key : key;
+	return _VirtualDom_RE_on_formAction.test(key) ? 'data-' + key : key;
 }
 
 function _VirtualDom_noInnerHtmlOrFormAction(key)
 {
-	return key == 'innerHTML' || key == 'formAction' ? 'data-' + key : key;
-}
-
-function _VirtualDom_noJavaScriptUri_UNUSED(value)
-{
-	return /^javascript:/i.test(value.replace(/\s/g,'')) ? '' : value;
+	return key == 'innerHTML' || key == 'outerHTML' || key == 'formAction' || key == '\x5F_proto_\x5F' ? 'data-' + key : key;
 }
 
 function _VirtualDom_noJavaScriptUri(value)
 {
-	return /^javascript:/i.test(value.replace(/\s/g,''))
-		? 'javascript:alert("This is an XSS vector. Please use ports or web components instead.")'
+	return _VirtualDom_RE_js.test(value)
+		? /**_UNUSED/''//*//**/'javascript:alert("This is an XSS vector. Please use ports or web components instead.")'//*/
 		: value;
-}
-
-function _VirtualDom_noJavaScriptOrHtmlUri_UNUSED(value)
-{
-	return /^\s*(javascript:|data:text\/html)/i.test(value) ? '' : value;
 }
 
 function _VirtualDom_noJavaScriptOrHtmlUri(value)
 {
-	return /^\s*(javascript:|data:text\/html)/i.test(value)
-		? 'javascript:alert("This is an XSS vector. Please use ports or web components instead.")'
+	return _VirtualDom_RE_js_html.test(value)
+		? /**_UNUSED/''//*//**/'javascript:alert("This is an XSS vector. Please use ports or web components instead.")'//*/
 		: value;
+}
+
+function _VirtualDom_noJavaScriptOrHtmlJson(value)
+{
+	return (
+		(typeof _Json_unwrap(value) === 'string' && _VirtualDom_RE_js_html.test(_Json_unwrap(value)))
+		||
+		(Array.isArray(_Json_unwrap(value)) && _VirtualDom_RE_js_html.test(String(_Json_unwrap(value))))
+	)
+		? _Json_wrap(
+			/**_UNUSED/''//*//**/'javascript:alert("This is an XSS vector. Please use ports or web components instead.")'//*/
+		) : value;
 }
 
 
@@ -4565,8 +4588,8 @@ var $elm$core$String$split = F2(
 var $elm$json$Json$Decode$indent = function (str) {
 	return A2(
 		$elm$core$String$join,
-		'\n    ',
-		A2($elm$core$String$split, '\n', str));
+		'\u000A    ',
+		A2($elm$core$String$split, '\u000A', str));
 };
 var $elm$core$List$foldl = F3(
 	function (func, acc, list) {
@@ -4658,7 +4681,7 @@ var $elm$core$List$reverse = function (list) {
 var $elm$core$String$uncons = _String_uncons;
 var $elm$json$Json$Decode$errorOneOf = F2(
 	function (i, error) {
-		return '\n\n(' + ($elm$core$String$fromInt(i + 1) + (') ' + $elm$json$Json$Decode$indent(
+		return '\u000A\u000A(' + ($elm$core$String$fromInt(i + 1) + (') ' + $elm$json$Json$Decode$indent(
 			$elm$json$Json$Decode$errorToString(error))));
 	});
 var $elm$json$Json$Decode$errorToString = function (error) {
@@ -4683,7 +4706,7 @@ var $elm$json$Json$Decode$errorToStringHelp = F2(
 							return $elm$core$Char$isAlpha(_char) && A2($elm$core$String$all, $elm$core$Char$isAlphaNum, rest);
 						}
 					}();
-					var fieldName = isSimple ? ('.' + f) : ('[\'' + (f + '\']'));
+					var fieldName = isSimple ? ('.' + f) : ('[\u0027' + (f + '\u0027]'));
 					var $temp$error = err,
 						$temp$context = A2($elm$core$List$cons, fieldName, context);
 					error = $temp$error;
@@ -4734,7 +4757,7 @@ var $elm$json$Json$Decode$errorToStringHelp = F2(
 								$elm$core$List$length(errors)) + ' ways:'));
 							return A2(
 								$elm$core$String$join,
-								'\n\n',
+								'\u000A\u000A',
 								A2(
 									$elm$core$List$cons,
 									introduction,
@@ -4746,16 +4769,16 @@ var $elm$json$Json$Decode$errorToStringHelp = F2(
 					var json = error.b;
 					var introduction = function () {
 						if (!context.b) {
-							return 'Problem with the given value:\n\n';
+							return 'Problem with the given value:\u000A\u000A';
 						} else {
 							return 'Problem with the value at json' + (A2(
 								$elm$core$String$join,
 								'',
-								$elm$core$List$reverse(context)) + ':\n\n    ');
+								$elm$core$List$reverse(context)) + ':\u000A\u000A    ');
 						}
 					}();
 					return introduction + ($elm$json$Json$Decode$indent(
-						A2($elm$json$Json$Encode$encode, 4, json)) + ('\n\n' + msg));
+						A2($elm$json$Json$Encode$encode, 4, json)) + ('\u000A\u000A' + msg));
 			}
 		}
 	});
@@ -6284,29 +6307,35 @@ var $elm$core$Basics$composeR = F3(
 		return g(
 			f(x));
 	});
-var $elm$core$Set$Set_elm_builtin = function (a) {
-	return {$: 'Set_elm_builtin', a: a};
-};
-var $elm$core$Set$empty = $elm$core$Set$Set_elm_builtin($elm$core$Dict$empty);
-var $elm$core$Set$insert = F2(
-	function (key, _v0) {
-		var dict = _v0.a;
-		return $elm$core$Set$Set_elm_builtin(
-			A3($elm$core$Dict$insert, key, _Utils_Tuple0, dict));
-	});
-var $elm$core$Dict$member = F2(
-	function (key, dict) {
-		var _v0 = A2($elm$core$Dict$get, key, dict);
-		if (_v0.$ === 'Just') {
-			return true;
-		} else {
-			return false;
+var $elm$core$List$any = F2(
+	function (isOkay, list) {
+		any:
+		while (true) {
+			if (!list.b) {
+				return false;
+			} else {
+				var x = list.a;
+				var xs = list.b;
+				if (isOkay(x)) {
+					return true;
+				} else {
+					var $temp$isOkay = isOkay,
+						$temp$list = xs;
+					isOkay = $temp$isOkay;
+					list = $temp$list;
+					continue any;
+				}
+			}
 		}
 	});
-var $elm$core$Set$member = F2(
-	function (key, _v0) {
-		var dict = _v0.a;
-		return A2($elm$core$Dict$member, key, dict);
+var $elm$core$List$member = F2(
+	function (x, xs) {
+		return A2(
+			$elm$core$List$any,
+			function (a) {
+				return _Utils_eq(a, x);
+			},
+			xs);
 	});
 var $elm_community$list_extra$List$Extra$uniqueHelp = F4(
 	function (f, existing, remaining, accumulator) {
@@ -6318,7 +6347,7 @@ var $elm_community$list_extra$List$Extra$uniqueHelp = F4(
 				var first = remaining.a;
 				var rest = remaining.b;
 				var computedFirst = f(first);
-				if (A2($elm$core$Set$member, computedFirst, existing)) {
+				if (A2($elm$core$List$member, computedFirst, existing)) {
 					var $temp$f = f,
 						$temp$existing = existing,
 						$temp$remaining = rest,
@@ -6330,7 +6359,7 @@ var $elm_community$list_extra$List$Extra$uniqueHelp = F4(
 					continue uniqueHelp;
 				} else {
 					var $temp$f = f,
-						$temp$existing = A2($elm$core$Set$insert, computedFirst, existing),
+						$temp$existing = A2($elm$core$List$cons, computedFirst, existing),
 						$temp$remaining = rest,
 						$temp$accumulator = A2($elm$core$List$cons, first, accumulator);
 					f = $temp$f;
@@ -6343,7 +6372,7 @@ var $elm_community$list_extra$List$Extra$uniqueHelp = F4(
 		}
 	});
 var $elm_community$list_extra$List$Extra$unique = function (list) {
-	return A4($elm_community$list_extra$List$Extra$uniqueHelp, $elm$core$Basics$identity, $elm$core$Set$empty, list, _List_Nil);
+	return A4($elm_community$list_extra$List$Extra$uniqueHelp, $elm$core$Basics$identity, _List_Nil, list, _List_Nil);
 };
 var $author$project$Music$allNames = A2(
 	$elm$core$Basics$composeL,
@@ -6405,36 +6434,6 @@ var $elm_community$list_extra$List$Extra$find = F2(
 			}
 		}
 	});
-var $elm$core$List$any = F2(
-	function (isOkay, list) {
-		any:
-		while (true) {
-			if (!list.b) {
-				return false;
-			} else {
-				var x = list.a;
-				var xs = list.b;
-				if (isOkay(x)) {
-					return true;
-				} else {
-					var $temp$isOkay = isOkay,
-						$temp$list = xs;
-					isOkay = $temp$isOkay;
-					list = $temp$list;
-					continue any;
-				}
-			}
-		}
-	});
-var $elm$core$List$member = F2(
-	function (x, xs) {
-		return A2(
-			$elm$core$List$any,
-			function (a) {
-				return _Utils_eq(a, x);
-			},
-			xs);
-	});
 var $elm$core$Basics$neq = _Utils_notEqual;
 var $elm$core$String$fromFloat = _String_fromNumber;
 var $author$project$Music$noteToString = function (n) {
@@ -6480,7 +6479,7 @@ var $elm$core$Tuple$second = function (_v0) {
 };
 var $elm_community$list_extra$List$Extra$uniqueBy = F2(
 	function (f, list) {
-		return A4($elm_community$list_extra$List$Extra$uniqueHelp, f, $elm$core$Set$empty, list, _List_Nil);
+		return A4($elm_community$list_extra$List$Extra$uniqueHelp, f, _List_Nil, list, _List_Nil);
 	});
 var $author$project$Filter$computeByIntervals = F2(
 	function (n, degreeNInterval) {
@@ -7011,10 +7010,10 @@ var $author$project$Wave$waveToString = function (w) {
 	}
 };
 var $author$project$Main$toMusic = function (_v0) {
-	var music = _v0.music;
-	var bpm = _v0.bpm;
-	var volume = _v0.volume;
 	var oscillatorWave = _v0.oscillatorWave;
+	var volume = _v0.volume;
+	var bpm = _v0.bpm;
+	var music = _v0.music;
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
@@ -7141,6 +7140,7 @@ var $elm$html$Html$Attributes$id = $elm$html$Html$Attributes$stringProperty('id'
 var $author$project$Main$VolumeChanged = function (a) {
 	return {$: 'VolumeChanged', a: a};
 };
+var $elm$html$Html$Attributes$class = $elm$html$Html$Attributes$stringProperty('className');
 var $elm$html$Html$input = _VirtualDom_node('input');
 var $elm$html$Html$Attributes$max = $elm$html$Html$Attributes$stringProperty('max');
 var $elm$html$Html$Attributes$min = $elm$html$Html$Attributes$stringProperty('min');
@@ -7182,7 +7182,6 @@ var $elm$html$Html$p = _VirtualDom_node('p');
 var $author$project$Main$Start = {$: 'Start'};
 var $author$project$Main$Stop = {$: 'Stop'};
 var $elm$html$Html$button = _VirtualDom_node('button');
-var $elm$html$Html$Attributes$class = $elm$html$Html$Attributes$stringProperty('className');
 var $elm$virtual_dom$VirtualDom$Normal = function (a) {
 	return {$: 'Normal', a: a};
 };
@@ -7222,7 +7221,7 @@ var $author$project$Main$startButton = function (isPlaying) {
 				A2($elm$html$Html$Attributes$style, 'margin', 'auto'),
 				A2($elm$html$Html$Attributes$style, 'margin-bottom', '1em'),
 				A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
-				$elm$html$Html$Attributes$class('btn'),
+				$elm$html$Html$Attributes$class('btn btn-lg px-4 shadow-sm'),
 				$elm$html$Html$Attributes$class(btnClass),
 				$elm$html$Html$Events$onClick(msg)
 			]),
@@ -7236,13 +7235,17 @@ var $elm$html$Html$Attributes$value = $elm$html$Html$Attributes$stringProperty('
 var $author$project$Main$noteTrainerControls = function (model) {
 	return A2(
 		$elm$html$Html$div,
-		_List_Nil,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('mb-3')
+			]),
 		_List_fromArray(
 			[
 				A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
+						$elm$html$Html$Attributes$class('gap-3'),
 						A2($elm$html$Html$Attributes$style, 'display', 'flex'),
 						A2($elm$html$Html$Attributes$style, 'flex-direction', 'row'),
 						A2($elm$html$Html$Attributes$style, 'justify-content', 'center'),
@@ -7287,6 +7290,7 @@ var $author$project$Main$noteTrainerControls = function (model) {
 						$elm$html$Html$div,
 						_List_fromArray(
 							[
+								$elm$html$Html$Attributes$class('d-flex flex-column align-items-center'),
 								A2($elm$html$Html$Attributes$style, 'text-align', 'center'),
 								A2($elm$html$Html$Attributes$style, 'margin-left', '.5em')
 							]),
@@ -7296,6 +7300,7 @@ var $author$project$Main$noteTrainerControls = function (model) {
 								$elm$html$Html$p,
 								_List_fromArray(
 									[
+										$elm$html$Html$Attributes$class('mb-1'),
 										A2($elm$html$Html$Attributes$style, 'margin-bottom', '0px')
 									]),
 								_List_fromArray(
@@ -7329,7 +7334,6 @@ var $author$project$Main$noteTrainerControls = function (model) {
 					]))
 			]));
 };
-var $elm$html$Html$a = _VirtualDom_node('a');
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
 		return A2(
@@ -7338,13 +7342,6 @@ var $elm$virtual_dom$VirtualDom$attribute = F2(
 			_VirtualDom_noJavaScriptOrHtmlUri(value));
 	});
 var $elm$html$Html$Attributes$attribute = $elm$virtual_dom$VirtualDom$attribute;
-var $elm$html$Html$h4 = _VirtualDom_node('h4');
-var $elm$html$Html$Attributes$href = function (url) {
-	return A2(
-		$elm$html$Html$Attributes$stringProperty,
-		'href',
-		_VirtualDom_noJavaScriptUri(url));
-};
 var $author$project$Main$FilterChange = function (a) {
 	return {$: 'FilterChange', a: a};
 };
@@ -7365,6 +7362,7 @@ var $elm$html$Html$Attributes$boolProperty = F2(
 			$elm$json$Json$Encode$bool(bool));
 	});
 var $elm$html$Html$Attributes$checked = $elm$html$Html$Attributes$boolProperty('checked');
+var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
 var $elm$html$Html$label = _VirtualDom_node('label');
 var $elm$html$Html$Attributes$name = $elm$html$Html$Attributes$stringProperty('name');
 var $elm_community$html_extra$Html$Events$Extra$onChange = function (onChangeAction) {
@@ -7388,7 +7386,6 @@ var $elm$html$Html$Events$onCheck = function (tagger) {
 var $elm$html$Html$option = _VirtualDom_node('option');
 var $elm$html$Html$select = _VirtualDom_node('select');
 var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
-var $elm$html$Html$span = _VirtualDom_node('span');
 var $author$project$Filter$ByNoteTonality = function (a) {
 	return {$: 'ByNoteTonality', a: a};
 };
@@ -7410,51 +7407,31 @@ var $author$project$Main$tonalityButtonGroup = F2(
 		var menuElements = A2(
 			$elm$core$List$map,
 			function (n) {
-				var _v0 = A2(
+				var activeClass = A2(
 					$elm$core$Basics$composeR,
 					$elm$core$Maybe$map(
 						$elm$core$Basics$eq(n.name)),
-					$elm$core$Maybe$withDefault(false))(tonalityKey);
-				if (_v0) {
-					return A2(
-						$elm$html$Html$li,
-						_List_Nil,
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$a,
-								_List_fromArray(
-									[
-										$elm$html$Html$Events$onClick(
-										$author$project$Main$FilterChange(
-											$author$project$Filter$ByNoteTonality(n))),
-										$elm$html$Html$Attributes$class('bg-primary')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(n.name)
-									]))
-							]));
-				} else {
-					return A2(
-						$elm$html$Html$li,
-						_List_Nil,
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$a,
-								_List_fromArray(
-									[
-										$elm$html$Html$Events$onClick(
-										$author$project$Main$FilterChange(
-											$author$project$Filter$ByNoteTonality(n)))
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(n.name)
-									]))
-							]));
-				}
+					$elm$core$Maybe$withDefault(false))(tonalityKey) ? ' active' : '';
+				return A2(
+					$elm$html$Html$li,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$button,
+							_List_fromArray(
+								[
+									$elm$html$Html$Attributes$type_('button'),
+									$elm$html$Html$Attributes$class('dropdown-item' + activeClass),
+									$elm$html$Html$Events$onClick(
+									$author$project$Main$FilterChange(
+										$author$project$Filter$ByNoteTonality(n)))
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(n.name)
+								]))
+						]));
 			},
 			$author$project$Music$allNotes);
 		return A2(
@@ -7470,10 +7447,11 @@ var $author$project$Main$tonalityButtonGroup = F2(
 					_List_fromArray(
 						[
 							$elm$html$Html$Attributes$id('byTonalityDropdown'),
-							$elm$html$Html$Attributes$class('btn'),
+							$elm$html$Html$Attributes$class('btn dropdown-toggle'),
 							$elm$html$Html$Attributes$class(tonalityClass),
-							$elm$html$Html$Attributes$class('dropdown-toggle'),
-							A2($elm$html$Html$Attributes$attribute, 'data-toggle', 'dropdown')
+							$elm$html$Html$Attributes$type_('button'),
+							A2($elm$html$Html$Attributes$attribute, 'data-bs-toggle', 'dropdown'),
+							A2($elm$html$Html$Attributes$attribute, 'aria-expanded', 'false')
 						]),
 					_List_fromArray(
 						[
@@ -7482,35 +7460,64 @@ var $author$project$Main$tonalityButtonGroup = F2(
 								$elm$core$Basics$composeR,
 								$elm$core$Maybe$map(
 									$elm$core$String$append('Tonality ')),
-								$elm$core$Maybe$withDefault('By Tonality'))(tonalityKey)),
-							A2(
-							$elm$html$Html$span,
-							_List_fromArray(
-								[
-									$elm$html$Html$Attributes$class('caret')
-								]),
-							_List_Nil)
+								$elm$core$Maybe$withDefault('By Tonality'))(tonalityKey))
 						])),
 					A2(
 					$elm$html$Html$ul,
 					_List_fromArray(
 						[
-							$elm$html$Html$Attributes$class('dropdown-menu'),
-							$elm$html$Html$Attributes$class('pre-scrollable'),
-							A2($elm$html$Html$Attributes$attribute, 'role', 'menu')
+							$elm$html$Html$Attributes$class('dropdown-menu dropdown-menu-dark'),
+							A2($elm$html$Html$Attributes$style, 'max-height', '250px'),
+							A2($elm$html$Html$Attributes$style, 'overflow-y', 'auto')
 						]),
 					menuElements)
 				]));
 	});
 var $author$project$Main$panelBody = function (model) {
+	var radio = F3(
+		function (msg, isChecked, labelText) {
+			return A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('form-check form-check-inline mx-3')
+					]),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$input,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('form-check-input'),
+								$elm$html$Html$Attributes$name('outputRadio'),
+								$elm$html$Html$Attributes$type_('radio'),
+								$elm$html$Html$Events$onCheck(
+								function (_v2) {
+									return msg;
+								}),
+								$elm$html$Html$Attributes$checked(isChecked)
+							]),
+						_List_Nil),
+						A2(
+						$elm$html$Html$label,
+						_List_fromArray(
+							[
+								$elm$html$Html$Attributes$class('form-check-label')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(labelText)
+							]))
+					]));
+		});
 	var _v0 = function () {
 		var _v1 = model.filter;
 		if (_v1.$ === 'ChromaticScale') {
-			return _Utils_Tuple3('btn-primary', 'btn-link', $elm$core$Maybe$Nothing);
+			return _Utils_Tuple3('btn-primary', 'btn-outline-primary', $elm$core$Maybe$Nothing);
 		} else {
 			var n = _v1.a;
 			return _Utils_Tuple3(
-				'btn-link',
+				'btn-outline-primary',
 				'btn-primary',
 				$elm$core$Maybe$Just(n.name));
 		}
@@ -7522,22 +7529,24 @@ var $author$project$Main$panelBody = function (model) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
-				$elm$html$Html$Attributes$class('panel-body')
+				$elm$html$Html$Attributes$class('card-body p-4 d-flex flex-column align-items-center gap-4')
 			]),
 		_List_fromArray(
 			[
 				A2(
 				$elm$html$Html$div,
-				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('d-flex align-items-center gap-2')
+					]),
 				_List_fromArray(
 					[
 						A2(
 						$elm$html$Html$label,
 						_List_fromArray(
 							[
-								A2($elm$html$Html$Attributes$style, 'display', 'inline-block'),
-								A2($elm$html$Html$Attributes$style, 'color', 'black'),
-								A2($elm$html$Html$Attributes$style, 'margin-right', '1em')
+								$elm$html$Html$Attributes$class('form-label mb-0'),
+								$elm$html$Html$Attributes$for('waveForm')
 							]),
 						_List_fromArray(
 							[
@@ -7548,11 +7557,7 @@ var $author$project$Main$panelBody = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$Attributes$id('waveForm'),
-								A2($elm$html$Html$Attributes$style, 'color', 'black'),
-								A2($elm$html$Html$Attributes$style, 'min-width', '80px'),
-								A2($elm$html$Html$Attributes$style, 'margin', 'auto'),
-								A2($elm$html$Html$Attributes$style, 'margin-bottom', '1em'),
-								A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
+								$elm$html$Html$Attributes$class('form-select w-auto'),
 								$elm_community$html_extra$Html$Events$Extra$onChange($author$project$Main$WaveChanged)
 							]),
 						_List_fromArray(
@@ -7604,7 +7609,7 @@ var $author$project$Main$panelBody = function (model) {
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('btn-group')
+						$elm$html$Html$Attributes$class('btn-group my-2')
 					]),
 				_List_fromArray(
 					[
@@ -7614,6 +7619,7 @@ var $author$project$Main$panelBody = function (model) {
 							[
 								$elm$html$Html$Attributes$class('btn'),
 								$elm$html$Html$Attributes$class(chromaticScaleClass),
+								$elm$html$Html$Attributes$type_('button'),
 								$elm$html$Html$Events$onClick(
 								$author$project$Main$FilterChange($author$project$Filter$ChromaticScale))
 							]),
@@ -7628,105 +7634,21 @@ var $author$project$Main$panelBody = function (model) {
 				_List_Nil,
 				_List_fromArray(
 					[
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$Triad);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$Triad))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Triads')
-									]))
-							])),
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$Tetrad);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$Tetrad))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Tetrad')
-									]))
-							])),
-						A2(
-						$elm$html$Html$label,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('radio-inline')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$input,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$name('outputRadio'),
-										$elm$html$Html$Attributes$type_('radio'),
-										$elm$html$Html$Events$onCheck(
-										function (v) {
-											return $author$project$Main$OutputChange($author$project$Filter$SingleNote);
-										}),
-										$elm$html$Html$Attributes$checked(
-										_Utils_eq(model.outputType, $author$project$Filter$SingleNote))
-									]),
-								_List_Nil),
-								A2(
-								$elm$html$Html$span,
-								_List_fromArray(
-									[
-										A2($elm$html$Html$Attributes$style, 'color', 'black')
-									]),
-								_List_fromArray(
-									[
-										$elm$html$Html$text(' Note')
-									]))
-							]))
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$Triad),
+						_Utils_eq(model.outputType, $author$project$Filter$Triad),
+						'Triads'),
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$Tetrad),
+						_Utils_eq(model.outputType, $author$project$Filter$Tetrad),
+						'Tetrad'),
+						A3(
+						radio,
+						$author$project$Main$OutputChange($author$project$Filter$SingleNote),
+						_Utils_eq(model.outputType, $author$project$Filter$SingleNote),
+						'Note')
 					]))
 			]));
 };
@@ -7735,63 +7657,36 @@ var $author$project$Main$optionPanel = function (model) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
-				$elm$html$Html$Attributes$class('panel-group'),
-				A2($elm$html$Html$Attributes$style, 'text-align', 'center'),
-				A2($elm$html$Html$Attributes$style, 'margin', '1em auto'),
+				$elm$html$Html$Attributes$class('card bg-dark text-light border-secondary mx-auto my-4 shadow'),
 				A2($elm$html$Html$Attributes$style, 'max-width', '500px')
 			]),
 		_List_fromArray(
 			[
 				A2(
-				$elm$html$Html$div,
+				$elm$html$Html$button,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('panel'),
-						$elm$html$Html$Attributes$class('panel-default')
+						$elm$html$Html$Attributes$class('btn btn-outline-secondary w-100 py-3 rounded-bottom-0 fs-5'),
+						$elm$html$Html$Attributes$type_('button'),
+						A2($elm$html$Html$Attributes$attribute, 'data-bs-toggle', 'collapse'),
+						A2($elm$html$Html$Attributes$attribute, 'data-bs-target', '#collapseOptions'),
+						A2($elm$html$Html$Attributes$attribute, 'aria-expanded', 'false'),
+						A2($elm$html$Html$Attributes$attribute, 'aria-controls', 'collapseOptions')
 					]),
 				_List_fromArray(
 					[
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$class('panel-heading')
-							]),
-						_List_fromArray(
-							[
-								A2(
-								$elm$html$Html$h4,
-								_List_fromArray(
-									[
-										$elm$html$Html$Attributes$class('panel-title')
-									]),
-								_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$a,
-										_List_fromArray(
-											[
-												A2($elm$html$Html$Attributes$attribute, 'data-toggle', 'collapse'),
-												$elm$html$Html$Attributes$href('#collapseOptions')
-											]),
-										_List_fromArray(
-											[
-												$elm$html$Html$text('Note Trainer Options')
-											]))
-									]))
-							])),
-						A2(
-						$elm$html$Html$div,
-						_List_fromArray(
-							[
-								$elm$html$Html$Attributes$id('collapseOptions'),
-								$elm$html$Html$Attributes$class('panel-collapse'),
-								$elm$html$Html$Attributes$class('collapse')
-							]),
-						_List_fromArray(
-							[
-								$author$project$Main$panelBody(model)
-							]))
+						$elm$html$Html$text('Note Trainer Options')
+					])),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$id('collapseOptions'),
+						$elm$html$Html$Attributes$class('collapse')
+					]),
+				_List_fromArray(
+					[
+						$author$project$Main$panelBody(model)
 					]))
 			]));
 };
@@ -7806,8 +7701,10 @@ var $author$project$Main$slider = function (bpm) {
 		$elm$html$Html$div,
 		_List_fromArray(
 			[
+				$elm$html$Html$Attributes$class('mb-4 px-3'),
 				A2($elm$html$Html$Attributes$style, 'max-width', '500px'),
-				A2($elm$html$Html$Attributes$style, 'margin', 'auto')
+				A2($elm$html$Html$Attributes$style, 'margin', '0 auto 1em auto'),
+				A2($elm$html$Html$Attributes$style, 'padding', '0 1em')
 			]),
 		_List_fromArray(
 			[
@@ -7822,7 +7719,7 @@ var $author$project$Main$slider = function (bpm) {
 						$elm$core$String$fromInt(bpm)),
 						$elm$html$Html$Attributes$id('bpmSlider'),
 						$elm$html$Html$Attributes$step('5'),
-						A2($elm$html$Html$Attributes$style, 'margin-top', '1em'),
+						$elm$html$Html$Attributes$class('form-range'),
 						$elm$html$Html$Events$onInput(
 						A2(
 							$elm$core$Basics$composeR,
@@ -7879,6 +7776,7 @@ var $author$project$Main$viewMusic = function (music) {
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
+					$elm$html$Html$Attributes$class('my-4 text-center'),
 					A2($elm$html$Html$Attributes$style, 'min-width', '300px'),
 					A2($elm$html$Html$Attributes$style, 'text-align', 'center')
 				]),
@@ -7888,7 +7786,10 @@ var $author$project$Main$viewMusic = function (music) {
 					$elm$html$Html$p,
 					_List_fromArray(
 						[
-							A2($elm$html$Html$Attributes$style, 'font-size', '13em')
+							$elm$html$Html$Attributes$class('m-0'),
+							A2($elm$html$Html$Attributes$style, 'font-size', '10em'),
+							A2($elm$html$Html$Attributes$style, 'margin', '0'),
+							A2($elm$html$Html$Attributes$style, 'line-height', '1.1')
 						]),
 					_List_fromArray(
 						[
@@ -7902,6 +7803,7 @@ var $author$project$Main$viewMusic = function (music) {
 			$elm$html$Html$div,
 			_List_fromArray(
 				[
+					$elm$html$Html$Attributes$class('my-4 gap-3'),
 					A2($elm$html$Html$Attributes$style, 'min-width', '300px'),
 					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
 					A2($elm$html$Html$Attributes$style, 'flex-direction', 'row'),

@@ -28,3 +28,18 @@ jobs:
             --exclude qobuz.com \
             --exclude goodreads.com \
             --input http://localhost:8080/
+
+  note_trainer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NoteTrainer
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+      - name: Compile Elm
+        run: npx --yes elm@0.19.2-0 make src/Main.elm --output=/tmp/elm.js
+      # TODO: add the elm-test step once tests exist.
+      # See https://github.com/benkio/benkio.github.io/issues/57
+      # - name: Test Elm
+      #   run: npx --yes elm-test
