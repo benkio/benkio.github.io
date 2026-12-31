@@ -20,6 +20,9 @@ jobs:
       #  - linkedin answers 999 to every bot.
       #  - github.com/benkio/AdventOfCode is a private repo (404 when
       #    anonymous).
+      #  - amazon answers 503 to every request coming from GitHub runners.
+      #  - trechitarre.com serves an incomplete certificate chain (works in
+      #    browsers, fails strict TLS clients).
       #  - youtube embed URLs are iframe sources, not browsable pages; the
       #    matching playlist links are checked on their own.
       - name: Link Checker
@@ -35,11 +38,13 @@ jobs:
             --cookie-jar ${{ runner.temp }}/lychee-cookies.json
             --max-retries 5
             --retry-wait-time 10
-            --timeout 30
+            --timeout 60
             --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
             --accept "200..=204,403,429"
             --exclude "^https://www\.linkedin\.com/"
             --exclude "^https://github\.com/benkio/AdventOfCode$"
+            --exclude "^https://www\.amazon\."
+            --exclude "^https://www\.trechitarre\.com/"
             --exclude "^https://www\.youtube\.com/embed/"
             './*.html'
             './articles/*.html'
