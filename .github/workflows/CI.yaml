@@ -11,23 +11,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
-      - name: Install dependencies
-        run: |
-          sudo apt update && sudo apt install curl build-essential -y
+        uses: actions/checkout@v4
+      # lychee checks the generated HTML files directly (local links are
+      # resolved against the repo root), retries with back-off on rate
+      # limits and sends a browser-like user agent.
+      #  - 403/429 are accepted: the page exists but the site blocks or
+      #    throttles bots, so the link can't be verified from CI.
+      #  - linkedin answers 999 to every bot.
+      #  - github.com/benkio/AdventOfCode is a private repo (404 when
+      #    anonymous).
+      #  - youtube embed URLs are iframe sources, not browsable pages; the
+      #    matching playlist links are checked on their own.
       - name: Link Checker
-        run: |
-          npx http-server -p 8080 &
-          sleep 1
-          npx broken-link-checker -r -o -requests 5 \
-            --exclude twitter \
-            --exclude linkedin \
-            --exclude instagram \
-            --exclude discogs \
-            --exclude hmv.com \
-            --exclude qobuz.com \
-            --exclude goodreads.com \
-            --input http://localhost:8080/
+        uses: lycheeverse/lychee-action@v2
+        with:
+          fail: true
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}
+            --max-concurrency 8
+            --host-concurrency 2
+            --host-request-interval 500ms
+            --cookie-jar ${{ runner.temp }}/lychee-cookies.json
+            --max-retries 5
+            --retry-wait-time 10
+            --timeout 30
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+            --accept "200..=204,403,429"
+            --exclude "^https://www\.linkedin\.com/"
+            --exclude "^https://github\.com/benkio/AdventOfCode$"
+            --exclude "^https://www\.youtube\.com/embed/"
+            './*.html'
+            './articles/*.html'
+            './NoteTrainer/NoteTrainer.html'
 
   note_trainer:
     runs-on: ubuntu-latest
