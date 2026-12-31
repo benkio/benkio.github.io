@@ -20,7 +20,10 @@ jobs:
       #  - linkedin answers 999 to every bot.
       #  - github.com/benkio/AdventOfCode is a private repo (404 when
       #    anonymous).
-      #  - amazon answers 503 to every request coming from GitHub runners.
+      #  - amazon (any subdomain) answers 503 to every request coming from
+      #    GitHub runners.
+      #  - mitp-content-server.mit.edu times out from GitHub runners (it
+      #    answers 200 from a normal connection).
       #  - trechitarre.com serves an incomplete certificate chain (works in
       #    browsers, fails strict TLS clients).
       #  - antoniopisacane.com (404) and blackstaramps.com (timeout) answer
@@ -45,7 +48,8 @@ jobs:
             --accept "200..=204,403,429"
             --exclude "^https://www\.linkedin\.com/"
             --exclude "^https://github\.com/benkio/AdventOfCode$"
-            --exclude "^https://www\.amazon\."
+            --exclude "^https://([a-z]+\.)?amazon\."
+            --exclude "^https://mitp-content-server\.mit\.edu/"
             --exclude "^https://www\.trechitarre\.com/"
             --exclude "^https://antoniopisacane\.com/"
             --exclude "^https://www\.blackstaramps\.com/"
