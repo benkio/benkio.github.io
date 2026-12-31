@@ -8,8 +8,11 @@ Enrico Benini's Personal Site (AKA Benkio)
 
 * How to Add an Article
 
-- Copy ~articleTemplate.org.orig~
-- Change the title and fill in the contents. Abstract section is mandatory
+- Load ~elisp/new-article.el~ (~M-x load-file~) and run ~M-x benkio/new-article~.
+  It asks for the title and creates ~articles/YYYY-MM-DD-Title.org~ from
+  ~articleTemplate.org.orig~, with title and creation date already filled in
+  (or copy the template by hand and edit them)
+- Fill in the contents. Abstract section is mandatory
 - run ~org-html-export-to-html~
 - Go to ~articles.org~
 - run ~org-html-export-to-html~
